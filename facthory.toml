@@ -1,0 +1,152 @@
+[solution]
+id = "com.facthory.manufacturing_root_cause_analysis"
+title = "Manufacturing Root Cause Analysis"
+version = "0.1.0"
+contract = "0-draft"
+licence = "Apache-2.0"
+health_related = false
+
+# Sample tables. All synthetic, generated for this repository (CC0-1.0); see data/README.md.
+[[dataset]]
+name = "production_data"
+path = "data/sample/production_data.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "production_data_shifted"
+path = "data/sample/production_data_shifted.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "product_record"
+path = "data/sample/product_record.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "graph_nodes"
+path = "data/sample/graph_nodes.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "graph_edges"
+path = "data/sample/graph_edges.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "model_mechanisms"
+path = "data/sample/model_mechanisms.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "defect_attributions"
+path = "data/sample/defect_attributions.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "quality_drop_attribution"
+path = "data/sample/quality_drop_attribution.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "product_attribution"
+path = "data/sample/product_attribution.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "discovered_edges"
+path = "data/sample/discovered_edges.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "quality_summary"
+path = "data/sample/quality_summary.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "feature_correlations"
+path = "data/sample/feature_correlations.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[dataset]]
+name = "root_cause_ranking"
+path = "data/sample/root_cause_ranking.parquet"
+synthetic = true
+licence = "CC0-1.0"
+
+[[job]]
+name = "generate_production_data"
+entry = "manufacturing_root_cause_analysis.jobs.generate_production_data:run"
+mode = "call"
+inputs = []
+outputs = ["production_data"]
+
+[[job]]
+name = "build_causal_graph"
+entry = "manufacturing_root_cause_analysis.jobs.build_causal_graph:run"
+mode = "call"
+inputs = []
+outputs = ["graph_nodes", "graph_edges"]
+
+[[job]]
+name = "fit_causal_model"
+entry = "manufacturing_root_cause_analysis.jobs.fit_causal_model:run"
+mode = "job"
+inputs = ["production_data", "graph_edges"]
+outputs = ["model_mechanisms"]
+
+[[job]]
+name = "attribute_defects"
+entry = "manufacturing_root_cause_analysis.jobs.attribute_defects:run"
+mode = "job"
+inputs = ["production_data", "graph_edges"]
+outputs = ["defect_attributions"]
+
+[[job]]
+name = "attribute_quality_drop"
+entry = "manufacturing_root_cause_analysis.jobs.attribute_quality_drop:run"
+mode = "job"
+inputs = ["production_data", "production_data_shifted", "graph_edges"]
+outputs = ["quality_drop_attribution"]
+
+[[job]]
+name = "explain_product"
+entry = "manufacturing_root_cause_analysis.jobs.explain_product:run"
+mode = "job"
+inputs = ["production_data", "product_record", "graph_edges"]
+outputs = ["product_attribution"]
+
+[[job]]
+name = "causal_discovery"
+entry = "manufacturing_root_cause_analysis.jobs.causal_discovery:run"
+mode = "call"
+inputs = ["production_data"]
+outputs = ["discovered_edges"]
+
+[[job]]
+name = "quality_summary"
+entry = "manufacturing_root_cause_analysis.jobs.quality_summary:run"
+mode = "call"
+inputs = ["production_data"]
+outputs = ["quality_summary", "feature_correlations"]
+
+[[job]]
+name = "root_cause_ranking"
+entry = "manufacturing_root_cause_analysis.jobs.root_cause_ranking:run"
+mode = "call"
+inputs = ["defect_attributions"]
+outputs = ["root_cause_ranking"]
+
+[skill]
+instructions = "skills/manufacturing_root_cause_analysis.md"
